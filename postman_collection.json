@@ -1,0 +1,141 @@
+{
+  "info": {
+    "name": "Weather Monitoring Service",
+    "description": "Postman collection for the FastAPI Scheduled Weather Monitoring assignment. Covers all required endpoints plus common error cases (duplicate city, invalid coordinates, unknown city).",
+    "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json"
+  },
+  "variable": [
+    {
+      "key": "base_url",
+      "value": "http://127.0.0.1:8000",
+      "type": "string"
+    }
+  ],
+  "item": [
+    {
+      "name": "Health Check",
+      "request": {
+        "method": "GET",
+        "header": [],
+        "url": {
+          "raw": "{{base_url}}/",
+          "host": ["{{base_url}}"],
+          "path": [""]
+        },
+        "description": "Basic health check endpoint. Returns service status."
+      },
+      "response": []
+    },
+    {
+      "name": "Add City - Success",
+      "request": {
+        "method": "POST",
+        "header": [
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          }
+        ],
+        "body": {
+          "mode": "raw",
+          "raw": "{\n    \"city\": \"Mumbai\",\n    \"latitude\": 19.0760,\n    \"longitude\": 72.8777\n}"
+        },
+        "url": {
+          "raw": "{{base_url}}/cities",
+          "host": ["{{base_url}}"],
+          "path": ["cities"]
+        },
+        "description": "Adds a new city to be monitored. Expected: 201 Created."
+      },
+      "response": []
+    },
+    {
+      "name": "Add City - Duplicate (409)",
+      "request": {
+        "method": "POST",
+        "header": [
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          }
+        ],
+        "body": {
+          "mode": "raw",
+          "raw": "{\n    \"city\": \"Mumbai\",\n    \"latitude\": 19.0760,\n    \"longitude\": 72.8777\n}"
+        },
+        "url": {
+          "raw": "{{base_url}}/cities",
+          "host": ["{{base_url}}"],
+          "path": ["cities"]
+        },
+        "description": "Adding the same city twice should return 409 Conflict. Run 'Add City - Success' first, then run this again."
+      },
+      "response": []
+    },
+    {
+      "name": "Add City - Invalid Coordinates (422)",
+      "request": {
+        "method": "POST",
+        "header": [
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          }
+        ],
+        "body": {
+          "mode": "raw",
+          "raw": "{\n    \"city\": \"InvalidPlace\",\n    \"latitude\": 999,\n    \"longitude\": 72.8777\n}"
+        },
+        "url": {
+          "raw": "{{base_url}}/cities",
+          "host": ["{{base_url}}"],
+          "path": ["cities"]
+        },
+        "description": "Latitude out of range (-90 to 90). Expected: 422 Unprocessable Entity."
+      },
+      "response": []
+    },
+    {
+      "name": "List Cities",
+      "request": {
+        "method": "GET",
+        "header": [],
+        "url": {
+          "raw": "{{base_url}}/cities",
+          "host": ["{{base_url}}"],
+          "path": ["cities"]
+        },
+        "description": "Returns all configured/monitored cities. Expected: 200 OK."
+      },
+      "response": []
+    },
+    {
+      "name": "Weather History - Existing City",
+      "request": {
+        "method": "GET",
+        "header": [],
+        "url": {
+          "raw": "{{base_url}}/cities/Mumbai/history",
+          "host": ["{{base_url}}"],
+          "path": ["cities", "Mumbai", "history"]
+        },
+        "description": "Returns weather history for the given city. Empty array until Celery Beat + worker have run at least once. Expected: 200 OK."
+      },
+      "response": []
+    },
+    {
+      "name": "Weather History - Unknown City (404)",
+      "request": {
+        "method": "GET",
+        "header": [],
+        "url": {
+          "raw": "{{base_url}}/cities/UnknownCity/history",
+          "host": ["{{base_url}}"],
+          "path": ["cities", "UnknownCity", "history"]
+        },
+        "description": "Requesting history for a city that was never added. Expected: 404 Not Found."
+      },
+      "response": []
+    }
+  ]
+}
